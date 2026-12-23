@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="IntervalArithmeticTest/IntervalArithmeticTest.csproj" Id="b61bf7e0-cefb-4cd7-a80b-ccd3b1ccb01f" />
+  <Project Path="IntervalArithmetic\IntervalArithmetic.csproj" />
+</Solution>
