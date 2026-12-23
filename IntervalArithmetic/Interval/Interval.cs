@@ -19,13 +19,13 @@ namespace IntervalArithmetic {
         public (ddouble Lower, ddouble Upper) Bounds => (Lower, Upper);
 
         /// <summary>Whether the bounds define a nonempty real interval.</summary>
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsValid => AreValidBounds(Lower, Upper);
 
         private static bool AreValidBounds(ddouble lower, ddouble upper) =>
             lower <= upper && !ddouble.IsPositiveInfinity(lower) && !ddouble.IsNegativeInfinity(upper);
 
         /// <summary>The rounded midpoint, or NaN if the interval is invalid or unbounded.</summary>
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Midpoint {
             get {
                 if (!(Lower <= Upper) || !ddouble.IsFinite(Lower) || !ddouble.IsFinite(Upper)) {
@@ -43,7 +43,6 @@ namespace IntervalArithmetic {
         }
 
         /// <summary>The absolute error around the rounded midpoint, positive infinity if unbounded, or NaN if invalid.</summary>
-        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public ddouble Error => GetError(Midpoint);
 
         /// <summary>Computes the midpoint and its absolute error together.</summary>

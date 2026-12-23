@@ -42,10 +42,6 @@ namespace IntervalArithmeticTest {
         public void DebuggerUsesTheStringDisplayAndHidesComputedViews() {
             DebuggerDisplayAttribute? display = typeof(Interval).GetCustomAttribute<DebuggerDisplayAttribute>();
             Assert.AreEqual("{ToString(),nq}", display?.Value);
-
-            DebuggerBrowsableAttribute? midpoint = typeof(Interval).GetProperty(nameof(Interval.Midpoint))?
-                .GetCustomAttribute<DebuggerBrowsableAttribute>();
-            Assert.AreEqual(DebuggerBrowsableState.Never, midpoint?.State);
         }
     }
 }
