@@ -15,7 +15,7 @@ namespace IntervalArithmetic {
                 return Invalid;
             }
             if (exponent == 0) {
-                return new(1d, 1d);
+                return One;
             }
             if (exponent == 1) {
                 return value;

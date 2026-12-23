@@ -6,6 +6,10 @@ namespace IntervalArithmetic {
 
         public static Interval operator -(Interval value) => value.IsValid ? new(-value.Upper, -value.Lower) : Invalid;
 
+        public static Interval operator ++(Interval value) => value + One;
+
+        public static Interval operator --(Interval value) => value - One;
+
         public static Interval operator +(Interval a, Interval b) =>
             a.IsValid && b.IsValid
                 ? new(EndpointRounding.Add(a.Lower, b.Lower, upward: false), EndpointRounding.Add(a.Upper, b.Upper, upward: true))
