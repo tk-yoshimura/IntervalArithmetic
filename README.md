@@ -9,6 +9,8 @@ Interval arithmetic with double-double (`ddouble`) bounds and linear algebra wit
 
 ## Install
 
+[Download DLL](https://github.com/tk-yoshimura/IntervalArithmetic/releases)\
+[Download Nuget](https://www.nuget.org/packages/tyoshimura.intervalarithmetic/)
 
 ## Usage
 
