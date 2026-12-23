@@ -1,7 +1,9 @@
 using DoubleDouble;
+using System.Diagnostics;
 
 namespace IntervalArithmetic {
     public partial class Interval {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private static readonly double minimum_error = double.ScaleB(1d, -1000);
 
         /// <summary>Stores bounds that the caller has already validated.</summary>
