@@ -1,6 +1,6 @@
 # IntervalArithmetic
 
-Interval arithmetic with double-double (`ddouble`) bounds and linear algebra with interval-valued vectors and matrices.
+Interval arithmetic with double-double (`ddouble`) bounds and linear algebra with interval-valued vectors and matrices. 
 
 ## Requirement
 
