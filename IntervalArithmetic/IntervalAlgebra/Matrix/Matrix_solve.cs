@@ -136,7 +136,5 @@ namespace IntervalArithmetic.Algebra {
             }
         }
 
-        private static Interval SubtractProduct(Interval value, Interval a, Interval b) =>
-            Interval.IsZero(a) || Interval.IsZero(b) ? value : value - MultiplyEntries(a, b);
     }
 }

@@ -4,6 +4,33 @@ using IntervalArithmetic.Algebra;
 namespace IntervalArithmeticTest {
     public partial class VectorTests {
         [TestMethod]
+        public void CrossEnclosesThreeDimensionalProducts() {
+            Vector a = Exact(1d, 2d, 3d), b = Exact(-3d, 4d, 5d);
+            AssertEncloses(Vector.Cross(a, b), -2d, -14d, 10d);
+            AssertEncloses(Vector.Cross(b, a), 2d, 14d, -10d);
+
+            Vector uncertain = new(Interval.FromBounds(-1d, 1d), Interval.FromBounds(-3d, -2d), Interval.FromBounds(4d, 6d));
+            Vector cross = Vector.Cross(Exact(1d, 0d, 0d), uncertain);
+            Assert.AreEqual(Interval.Zero, cross[0]);
+            AssertEncloses(cross[1], -6d, -4d);
+            AssertEncloses(cross[2], -3d, -2d);
+            Assert.AreEqual(Vector.Zero(3), Vector.Cross(uncertain, uncertain));
+            Assert.AreSame(Vector.Invalid, Vector.Cross(a, Vector.Zero(1)));
+            Assert.AreSame(Vector.Invalid, Vector.Cross(Vector.Zero(4), b));
+        }
+
+        [TestMethod]
+        public void PolynomialUsesAscendingIntervalCoefficients() {
+            Vector coefficients = Exact(1d, 2d, 3d);
+            AssertEncloses(Vector.Polynomial(Exact(-1d, 2d), coefficients), 2d, 17d);
+            AssertEncloses(Vector.Polynomial(Interval.FromBounds(1d, 2d), coefficients), 6d, 17d);
+            Vector uncertain = new(Interval.FromBounds(2d, 3d), Point(1d));
+            AssertEncloses(Vector.Polynomial(Point(-1d), uncertain), 1d, 2d);
+            Assert.AreSame(Interval.Invalid, Vector.Polynomial(Point(2d), Vector.Invalid));
+            Assert.AreSame(Vector.Invalid, Vector.Polynomial(Vector.Invalid, coefficients));
+        }
+
+        [TestMethod]
         public void ElementwiseAndScalarOperatorsRespectOperandOrder() {
             Vector a = Exact(2d, -2d, 8d), b = Exact(1d, 2d, 4d);
             Interval scalar = Point(2d);

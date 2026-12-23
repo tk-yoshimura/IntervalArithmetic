@@ -4,6 +4,8 @@ namespace IntervalArithmetic.Algebra {
     public sealed partial class Vector : IFormattable {
         public override string ToString() => ToString(null, null);
 
+        public string ToString(string? format) => ToString(format, null);
+
         public string ToString(string? format, IFormatProvider? formatProvider) {
             if (!IsValid) {
                 return "Invalid";

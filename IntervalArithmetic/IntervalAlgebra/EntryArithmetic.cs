@@ -1,3 +1,5 @@
+using DoubleDouble;
+
 namespace IntervalArithmetic.Algebra {
     internal static class EntryArithmetic {
         internal static Interval MultiplyEntries(Interval a, Interval b) {
@@ -21,5 +23,19 @@ namespace IntervalArithmetic.Algebra {
 
         internal static Interval AddProduct(Interval sum, Interval a, Interval b) =>
             Interval.IsZero(a) || Interval.IsZero(b) ? sum : sum + MultiplyEntries(a, b);
+
+        internal static Interval SubtractProduct(Interval value, Interval a, Interval b) =>
+            Interval.IsZero(a) || Interval.IsZero(b) ? value : value - MultiplyEntries(a, b);
+
+        internal static Interval ConvertScalar(object? scalar) => scalar switch {
+            Interval value => value,
+            ddouble value => value,
+            double value => value,
+            float value => (double)value,
+            int value => Interval.FromExact(value),
+            long value => Interval.FromExact(value),
+            string text when Interval.TryParse(text, out Interval value) => value,
+            _ => Interval.Invalid,
+        };
     }
 }

@@ -1,4 +1,4 @@
-using DoubleDouble;
+using static IntervalArithmetic.Algebra.EntryArithmetic;
 
 namespace IntervalArithmetic.Algebra {
     public sealed partial class Matrix {
@@ -33,13 +33,7 @@ namespace IntervalArithmetic.Algebra {
                     matrices[i, j] = blocks[i + row_start, j + column_start] switch {
                         Matrix matrix => matrix,
                         Vector vector => vector.Vertical,
-                        Interval value => Fill(1, value),
-                        ddouble value => Fill(1, value),
-                        double value => Fill(1, value),
-                        float value => Fill(1, (double)value),
-                        int value => Fill(1, Interval.FromExact(value)),
-                        long value => Fill(1, Interval.FromExact(value)),
-                        string value when Interval.TryParse(value, out Interval interval) => Fill(1, interval),
+                        object scalar => Fill(1, ConvertScalar(scalar)),
                         _ => Invalid,
                     };
                 }

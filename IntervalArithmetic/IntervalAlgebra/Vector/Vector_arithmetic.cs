@@ -49,6 +49,46 @@ namespace IntervalArithmetic.Algebra {
             return sum;
         }
 
+        /// <summary>Encloses the cross product of two three-dimensional vectors.</summary>
+        public static Vector Cross(Vector left, Vector right) {
+            if (left.Dim != 3 || right.Dim != 3 || !left.IsValid || !right.IsValid) {
+                return Invalid;
+            }
+            if (ReferenceEquals(left, right)) {
+                return Zero(3);
+            }
+
+            return new(
+                SubtractProduct(MultiplyEntries(left.Y, right.Z), left.Z, right.Y),
+                SubtractProduct(MultiplyEntries(left.Z, right.X), left.X, right.Z),
+                SubtractProduct(MultiplyEntries(left.X, right.Y), left.Y, right.X));
+        }
+
+        /// <summary>Evaluates an interval polynomial with coefficients in ascending degree order.</summary>
+        public static Interval Polynomial(Interval x, Vector coefficients) =>
+            x.IsValid && coefficients.IsValid ? EvaluatePolynomial(x, coefficients.elements) : Interval.Invalid;
+
+        /// <summary>Evaluates an interval polynomial at each component of a vector.</summary>
+        public static Vector Polynomial(Vector x, Vector coefficients) {
+            if (!x.IsValid || !coefficients.IsValid) {
+                return Invalid;
+            }
+
+            Interval[] result = new Interval[x.Dim];
+            for (int i = 0; i < result.Length; i++) {
+                result[i] = EvaluatePolynomial(x.elements[i], coefficients.elements);
+            }
+            return new(result, copy: false);
+        }
+
+        private static Interval EvaluatePolynomial(Interval x, Interval[] coefficients) {
+            Interval result = coefficients[^1];
+            for (int i = coefficients.Length - 2; i >= 0; i--) {
+                result = AddProduct(coefficients[i], x, result);
+            }
+            return result;
+        }
+
         private static Vector Zip(Vector left, Vector right, Func<Interval, Interval, Interval> operation) {
             if (left.Dim != right.Dim || !left.IsValid || !right.IsValid) {
                 return Invalid;

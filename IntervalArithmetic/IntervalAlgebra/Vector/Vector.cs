@@ -1,9 +1,10 @@
+using System.Collections;
 using System.Diagnostics;
 
 namespace IntervalArithmetic.Algebra {
     /// <summary>A vector with interval elements.</summary>
     [DebuggerDisplay("{ToString(),nq}")]
-    public sealed partial class Vector : IEquatable<Vector> {
+    public sealed partial class Vector : IEquatable<Vector>, ICloneable, IEnumerable<(int Index, Interval Value)> {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly Interval[] elements;
 
@@ -63,6 +64,16 @@ namespace IntervalArithmetic.Algebra {
         public Interval[] ToArray() => (Interval[])elements.Clone();
 
         public Vector Copy() => new(elements, copy: true);
+
+        public object Clone() => Copy();
+
+        public IEnumerator<(int Index, Interval Value)> GetEnumerator() {
+            for (int i = 0; i < Dim; i++) {
+                yield return (i, elements[i]);
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         public bool Equals(Vector? other) => ReferenceEquals(this, other) ||
             (other is not null && elements.AsSpan().SequenceEqual(other.elements));
