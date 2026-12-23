@@ -97,7 +97,7 @@ namespace IntervalArithmetic {
             return (a - (sum - part)) + (b - part);
         }
 
-        private static ddouble Widen(ddouble value, bool upward) {
+        internal static ddouble Widen(ddouble value, bool upward) {
             // A small allowance covers typical double-double roundoff and the loss of subnormal bits.
             double error = double.Max(minimum_roundoff, double.Abs((double)value) * relative_roundoff);
             ddouble bound = value + (upward ? error : -error);

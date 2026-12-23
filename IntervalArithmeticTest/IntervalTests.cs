@@ -3,7 +3,7 @@ using IntervalArithmetic;
 
 namespace IntervalArithmeticTest {
     [TestClass]
-    public class IntervalTests {
+    public partial class IntervalTests {
         [TestMethod]
         public void FactoriesPreserveExactBoundsAndValidateInputs() {
             AssertBounds(Interval.FromBounds(2d, 5d), 2d, 5d);
@@ -31,6 +31,17 @@ namespace IntervalArithmeticTest {
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.NaN));
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.NegativeInfinity));
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.PositiveInfinity));
+        }
+
+        [TestMethod]
+        public void IsValidDistinguishesInvalidAndUnboundedIntervals() {
+            Assert.IsTrue(Point(0d).IsValid);
+            Assert.IsTrue(Interval.FromBounds(ddouble.NegativeInfinity, ddouble.PositiveInfinity).IsValid);
+            Assert.IsFalse(new UncheckedInterval(2d, 1d).IsValid);
+            Assert.IsFalse(new UncheckedInterval(ddouble.PositiveInfinity, ddouble.PositiveInfinity).IsValid);
+
+            AssertInvalid(Interval.Invalid);
+            AssertMidpointError(Interval.Invalid, ddouble.NaN, ddouble.NaN);
         }
 
         [TestMethod]
@@ -74,84 +85,6 @@ namespace IntervalArithmeticTest {
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => (Interval)double.PositiveInfinity);
         }
 
-        [TestMethod]
-        public void OperatorsSelectBoundsForMixedSigns() {
-            Interval a = Interval.FromBounds(-2d, 3d);
-            Interval b = Interval.FromBounds(2d, 4d);
-            Interval c = Interval.FromBounds(-4d, -2d);
-
-            AssertBounds(a + b, 0d, 7d);
-            AssertBounds(a - b, -6d, 1d);
-            AssertEncloses(a * b, -8d, 12d);
-            AssertEncloses(b * a, -8d, 12d);
-            AssertEncloses(a * c, -12d, 8d);
-            AssertEncloses(c * a, -12d, 8d);
-            AssertEncloses(a * a, -6d, 9d);
-            AssertEncloses(a / b, -1d, 1.5d);
-            AssertEncloses(a / c, -1.5d, 1d);
-            AssertEncloses(b / c, -2d, -0.5d);
-            AssertBounds(-a, -3d, 2d);
-        }
-
-        [TestMethod]
-        public void RoundingPreservesSmallResidualsAndEnclosesInexactValues() {
-            double epsilon = double.Epsilon;
-            ddouble aboveOne = (ddouble)1d + epsilon;
-
-            AssertBounds(Point(aboveOne) - Point(1d), epsilon, epsilon);
-            AssertEncloses(Point(aboveOne) * Point(aboveOne), (ddouble)1d + 2d * epsilon, (ddouble)1d + 3d * epsilon);
-
-            double third = 1d / 3d;
-            double residual = double.ScaleB(third, -54);
-            ddouble lower = (ddouble)third + residual;
-            ddouble upper = (ddouble)third + double.BitIncrement(residual);
-            AssertEncloses(Point(1d) / Point(3d), lower, upper);
-            AssertEncloses(Point(epsilon) / Point(3d * epsilon), lower, upper);
-        }
-
-        [TestMethod]
-        public void RoundingHandlesOverflowAndUnderflow() {
-            AssertBounds(Point(ddouble.MaxValue) + Point(ddouble.MaxValue), ddouble.MaxValue, ddouble.PositiveInfinity);
-            AssertBounds(Point(ddouble.MaxValue) + Point(double.ScaleB(1d, 917)), ddouble.MaxValue, ddouble.PositiveInfinity);
-            AssertBounds(Point(ddouble.MinValue) * Point(2d), ddouble.NegativeInfinity, ddouble.MinValue);
-            AssertEncloses(Point(double.Epsilon) / Point(2d), 0d, double.Epsilon);
-            AssertEncloses(Point(-double.Epsilon) * Point(0.5d), -double.Epsilon, 0d);
-        }
-
-        [TestMethod]
-        public void UnboundedIntervalsAndZeroDivisors() {
-            Interval unbounded = Interval.FromBounds(ddouble.NegativeInfinity, ddouble.PositiveInfinity);
-            Interval positive = Interval.FromBounds(2d, ddouble.PositiveInfinity);
-
-            AssertBounds(Point(0d) * unbounded, 0d, 0d);
-            AssertBounds(positive / positive, 0d, ddouble.PositiveInfinity);
-            Assert.ThrowsExactly<DivideByZeroException>(() => Point(1d) / Interval.FromBounds(-1d, 1d));
-            Assert.ThrowsExactly<DivideByZeroException>(() => Point(1d) / Interval.FromBounds(0d, 1d));
-            Assert.ThrowsExactly<DivideByZeroException>(() => Point(0d) / Point(0d));
-        }
-
-        private static Interval Point(ddouble value) => Interval.FromExact(value);
-
         private sealed class UncheckedInterval(ddouble lower, ddouble upper) : Interval(lower, upper);
-
-        private static void AssertBounds(Interval interval, ddouble lower, ddouble upper) {
-            Assert.AreEqual(lower, interval.Lower);
-            Assert.AreEqual(upper, interval.Upper);
-            Assert.AreEqual((lower, upper), interval.Bounds);
-        }
-
-        private static void AssertMidpointError(Interval interval, ddouble midpoint, ddouble error) {
-            Assert.AreEqual(midpoint, interval.Midpoint);
-            Assert.AreEqual(error, interval.Error);
-            Assert.AreEqual((midpoint, error), interval.MidpointError);
-        }
-
-        private static void AssertEncloses(Interval interval, ddouble lower, ddouble upper) {
-            Assert.IsLessThanOrEqualTo(lower, interval.Lower);
-            Assert.IsGreaterThanOrEqualTo(upper, interval.Upper);
-            ddouble tolerance = ddouble.Max(4d * double.Epsilon, ddouble.ScaleB(ddouble.Max(ddouble.Abs(lower), ddouble.Abs(upper)), -96));
-            Assert.IsLessThanOrEqualTo(tolerance, lower - interval.Lower);
-            Assert.IsLessThanOrEqualTo(tolerance, interval.Upper - upper);
-        }
     }
 }
