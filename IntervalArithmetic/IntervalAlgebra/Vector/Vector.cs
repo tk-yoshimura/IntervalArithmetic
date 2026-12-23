@@ -14,6 +14,7 @@ namespace IntervalArithmetic.Algebra {
 
         public int Dim => elements.Length;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsValid {
             get {
                 if (Dim == 0) {

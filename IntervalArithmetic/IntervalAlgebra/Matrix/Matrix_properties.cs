@@ -3,19 +3,26 @@ using System.Diagnostics;
 namespace IntervalArithmetic.Algebra {
     public sealed partial class Matrix {
         /// <summary>The order of a square matrix, or zero for any other shape.</summary>
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public int Size => IsSquare ? Rows : 0;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsFinite => All(this, Interval.IsFinite);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsInfinity => IsValid && Any(this, Interval.IsInfinity);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsZero => All(this, Interval.IsZero);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsDiagonal => HasDiagonal(require_identity: false);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsIdentity => HasDiagonal(require_identity: true);
 
         /// <summary>Whether the matrix is square and corresponding entries have equal bounds.</summary>
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsSymmetric {
             get {
                 if (!IsSquare || !IsValid) {

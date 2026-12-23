@@ -12,4 +12,8 @@
     <PackageReference Include="TYoshimura.DoubleDouble" Version="5.1.4" />
   </ItemGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
 </Project>

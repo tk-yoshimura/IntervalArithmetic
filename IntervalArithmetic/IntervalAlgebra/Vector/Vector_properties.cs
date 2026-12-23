@@ -3,10 +3,13 @@ using System.Diagnostics;
 
 namespace IntervalArithmetic.Algebra {
     public sealed partial class Vector {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsZero => All(this, Interval.IsZero);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsFinite => All(this, Interval.IsFinite);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsInfinity => IsValid && Any(this, Interval.IsInfinity);
 
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]

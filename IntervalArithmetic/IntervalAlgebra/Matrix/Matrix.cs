@@ -19,8 +19,10 @@ namespace IntervalArithmetic.Algebra {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public (int Rows, int Columns) Shape => (Rows, Columns);
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsSquare => Rows > 0 && Rows == Columns;
 
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public bool IsValid {
             get {
                 if (Rows == 0 || Columns == 0) {

@@ -4,6 +4,7 @@ using static IntervalArithmetic.Algebra.EntryArithmetic;
 
 namespace IntervalArithmetic.Algebra {
     public sealed partial class Vector {
+        [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private const int no_finite_exponent = int.MinValue + 1;
 
         /// <summary>Encloses the unit vectors in the directions of the input vector.</summary>
