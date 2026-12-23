@@ -28,8 +28,12 @@ namespace IntervalArithmeticTest {
             Interval[] invalid = [Point(1d), Interval.Invalid];
             AssertInvalid(invalid.Sum());
             AssertInvalid(invalid.Average());
-            Assert.ThrowsExactly<ArgumentNullException>(() => IntervalEnumerableExpand.Sum(null!));
-            Assert.ThrowsExactly<ArgumentNullException>(() => IntervalEnumerableExpand.Average(null!));
+            AssertInvalid(IntervalEnumerableExpand.Sum(null));
+            AssertInvalid(IntervalEnumerableExpand.Average(null));
+
+            Interval?[] null_element = [Point(1d), null];
+            AssertInvalid(null_element.Sum());
+            AssertInvalid(null_element.Average());
         }
 
         [TestMethod]

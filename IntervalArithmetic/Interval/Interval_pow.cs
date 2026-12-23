@@ -1,12 +1,54 @@
 using DoubleDouble;
+using System.Numerics;
 
 namespace IntervalArithmetic {
-    public partial class Interval {
+    public partial class Interval : IPowerFunctions<Interval> {
         /// <summary>Encloses the squares of the input interval.</summary>
         public static Interval Square(Interval value) => Pow(value, 2);
 
         /// <summary>Encloses the cubes of the input interval.</summary>
         public static Interval Cube(Interval value) => Pow(value, 3);
+
+        /// <summary>Encloses the real powers of the bases and exponents in the input intervals.</summary>
+        /// <returns>Invalid for negative bases with noninteger exponents, or zero with a negative exponent.</returns>
+        public static Interval Pow(Interval value, Interval exponent) {
+            if (!value.IsValid || !exponent.IsValid || (value.Lower <= 0d && value.Upper >= 0d && exponent.Lower < 0d)) {
+                return Invalid;
+            }
+
+            bool integer_exponent = IsInteger(exponent);
+            if (integer_exponent && exponent.Lower >= long.MinValue && exponent.Lower <= long.MaxValue) {
+                return Pow(value, (long)exponent.Lower);
+            }
+            if (value.Lower >= 0d) {
+                return PowNonnegative(value, exponent);
+            }
+            if (!integer_exponent) {
+                return Invalid;
+            }
+            if (IsEvenInteger(exponent)) {
+                return PowNonnegative(Abs(value), exponent);
+            }
+            if (value.Upper <= 0d) {
+                return -PowNonnegative(Abs(value), exponent);
+            }
+
+            // An odd positive integer power preserves sign on both sides of zero.
+            Interval negative = PowNonnegative(new(0d, -value.Lower), exponent);
+            Interval positive = PowNonnegative(new(0d, value.Upper), exponent);
+            return new(-negative.Upper, positive.Upper);
+        }
+
+        private static Interval PowNonnegative(Interval value, Interval exponent) {
+            if (ddouble.IsZero(value.Upper)) {
+                return ddouble.IsZero(exponent.Lower) ? new(0d, 1d) : Zero;
+            }
+
+            Interval logarithm = ddouble.IsZero(value.Lower)
+                ? new(ddouble.NegativeInfinity, LogEndpoint(value.Upper, ddouble.Log, ddouble.Log1p, upward: true))
+                : Log(value);
+            return Exp(logarithm * exponent);
+        }
 
         /// <summary>Encloses the input interval raised to an integer power.</summary>
         /// <returns>Invalid if the input is invalid or contains zero with a negative exponent.</returns>

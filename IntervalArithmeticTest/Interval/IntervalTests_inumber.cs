@@ -61,6 +61,7 @@ namespace IntervalArithmeticTest {
             Assert.AreSame(positive, Interval.MinNumber(positive, Interval.Invalid));
             AssertBounds(Interval.CopySign(positive, mixed), -4d, 4d);
             AssertBounds(Interval.Clamp(mixed, Point(0d), Point(1d)), 0d, 1d);
+            AssertInvalid(Interval.Clamp(mixed, Point(1d), Point(0d)));
 
             static T MaxMagnitude<T>(T a, T b) where T : INumber<T> => T.MaxMagnitude(a, b);
         }

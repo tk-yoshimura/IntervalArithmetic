@@ -27,7 +27,13 @@ namespace IntervalArithmeticTest {
             AssertInvalid(mixed);
             Assert.IsFalse(Interval.TryParse("[1, 2, 3]", out _));
             Assert.IsFalse(Interval.TryParse(null, out _));
-            Assert.ThrowsExactly<FormatException>(() => Interval.Parse("unrecognized"));
+            AssertInvalid(Interval.Parse("unrecognized"));
+            AssertInvalid(Interval.Parse(null));
+            AssertInvalid(ParseUtf8Number<Interval>([0xFF]));
+            Assert.IsFalse(Interval.TryParse([0xFF], CultureInfo.InvariantCulture, out Interval malformed));
+            AssertInvalid(malformed);
+
+            static T ParseUtf8Number<T>(ReadOnlySpan<byte> text) where T : INumber<T> => T.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
         }
     }
 }

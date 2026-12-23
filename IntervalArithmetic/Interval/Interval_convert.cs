@@ -5,6 +5,12 @@ namespace IntervalArithmetic {
     public partial class Interval {
         private enum Conversion { Checked, Saturating, Truncating }
 
+        public static Interval CreateChecked<TOther>(TOther value) where TOther : INumberBase<TOther> => Create(value, Conversion.Checked);
+
+        public static Interval CreateSaturating<TOther>(TOther value) where TOther : INumberBase<TOther> => Create(value, Conversion.Saturating);
+
+        public static Interval CreateTruncating<TOther>(TOther value) where TOther : INumberBase<TOther> => Create(value, Conversion.Truncating);
+
         static bool INumberBase<Interval>.TryConvertFromChecked<TOther>(TOther value, out Interval result) =>
             TryConvertFrom(value, Conversion.Checked, out result);
 
@@ -22,6 +28,32 @@ namespace IntervalArithmetic {
 
         static bool INumberBase<Interval>.TryConvertToTruncating<TOther>(Interval value, out TOther result) =>
             TryConvertTo(value, Conversion.Truncating, out result);
+
+        private static Interval Create<TOther>(TOther value, Conversion conversion) where TOther : INumberBase<TOther> {
+            if (value is Interval interval) {
+                return interval;
+            }
+            if (value is null) {
+                return Invalid;
+            }
+
+            try {
+                if (TryConvertFrom(value, conversion, out Interval result)) {
+                    return result;
+                }
+
+                Interval? source_result;
+                bool converted = conversion switch {
+                    Conversion.Checked => TOther.TryConvertToChecked<Interval>(value, out source_result),
+                    Conversion.Saturating => TOther.TryConvertToSaturating<Interval>(value, out source_result),
+                    _ => TOther.TryConvertToTruncating<Interval>(value, out source_result),
+                };
+                return converted && source_result is not null ? source_result : Invalid;
+            }
+            catch (Exception ex) when (ex is OverflowException or ArgumentOutOfRangeException or NotSupportedException) {
+                return Invalid;
+            }
+        }
 
         private static bool TryConvertFrom<TOther>(TOther value, Conversion conversion, out Interval result) where TOther : INumberBase<TOther> {
             ddouble? integer = value switch {
@@ -73,11 +105,8 @@ namespace IntervalArithmetic {
         }
 
         private static Interval ConvertNonfinite(ddouble value, Conversion conversion) {
-            if (ddouble.IsNaN(value)) {
+            if (ddouble.IsNaN(value) || conversion == Conversion.Checked) {
                 return Invalid;
-            }
-            if (conversion == Conversion.Checked) {
-                throw new OverflowException("An infinite value cannot form a point interval.");
             }
 
             return ddouble.IsNegative(value) ? MinValue : MaxValue;

@@ -92,6 +92,33 @@ namespace IntervalArithmetic {
             return WidenScaled(scaled_quotient, a_exponent - b_exponent, upward);
         }
 
+        internal static ddouble ScaleB(ddouble value, int exponent, bool upward) {
+            if (!ddouble.IsFinite(value) || ddouble.IsZero(value) || exponent == 0) {
+                return value;
+            }
+            if (exponent > 0) {
+                return LimitOverflow(ddouble.ScaleB(value, exponent), upward);
+            }
+
+            // Scaling down can round either component independently in the subnormal range.
+            double high = (double)value, low = (double)(value - high);
+            ddouble scaled = Add(ScaleDown(high, exponent, upward), ScaleDown(low, exponent, upward), upward);
+            return ddouble.IsNegative(value) ? ddouble.Min(0d, scaled) : ddouble.Max(0d, scaled);
+        }
+
+        private static double ScaleDown(double value, int exponent, bool upward) {
+            double scaled = double.ScaleB(value, exponent);
+            double recovered = double.ScaleB(scaled, -exponent);
+            if (upward && recovered < value) {
+                return double.BitIncrement(scaled);
+            }
+            if (!upward && recovered > value) {
+                return double.BitDecrement(scaled);
+            }
+
+            return scaled;
+        }
+
         private static double SumError(double a, double b, double sum) {
             double part = sum - a;
             return (a - (sum - part)) + (b - part);
@@ -109,7 +136,7 @@ namespace IntervalArithmetic {
             return ddouble.IsFinite(scaled) ? Widen(scaled, upward) : LimitOverflow(ddouble.ScaleB(Widen(value, upward), exponent), upward);
         }
 
-        private static ddouble LimitOverflow(ddouble value, bool upward) {
+        internal static ddouble LimitOverflow(ddouble value, bool upward) {
             if (upward && ddouble.IsNegativeInfinity(value)) {
                 return ddouble.MinValue;
             }

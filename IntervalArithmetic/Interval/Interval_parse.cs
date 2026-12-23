@@ -1,19 +1,28 @@
 using DoubleDouble;
+using System.Buffers;
 using System.Globalization;
+using System.Text.Unicode;
 
 namespace IntervalArithmetic {
     public partial class Interval {
-        public static Interval Parse(string s, IFormatProvider? provider = null) => Parse(s, NumberStyles.Float, provider);
+        public static Interval Parse(string? s, IFormatProvider? provider = null) => Parse(s, NumberStyles.Float, provider);
 
-        public static Interval Parse(string s, NumberStyles style, IFormatProvider? provider) {
-            ArgumentNullException.ThrowIfNull(s);
-            return Parse(s.AsSpan(), style, provider);
-        }
+        public static Interval Parse(string? s, NumberStyles style, IFormatProvider? provider) => Parse(s.AsSpan(), style, provider);
 
         public static Interval Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null) => Parse(s, NumberStyles.Float, provider);
 
-        public static Interval Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) =>
-            TryParse(s, style, provider, out Interval result) ? result : throw new FormatException("The input does not represent an interval.");
+        public static Interval Parse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider) {
+            TryParse(s, style, provider, out Interval result);
+            return result;
+        }
+
+        public static Interval Parse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider) =>
+            Parse(utf8Text, NumberStyles.Float, provider);
+
+        public static Interval Parse(ReadOnlySpan<byte> utf8Text, NumberStyles style, IFormatProvider? provider) {
+            TryParse(utf8Text, style, provider, out Interval result);
+            return result;
+        }
 
         public static bool TryParse(string? s, out Interval result) => TryParse(s, null, out result);
 
@@ -24,6 +33,19 @@ namespace IntervalArithmetic {
 
         public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out Interval result) =>
             TryParse(s, NumberStyles.Float, provider, out result);
+
+        public static bool TryParse(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, out Interval result) =>
+            TryParse(utf8Text, NumberStyles.Float, provider, out result);
+
+        public static bool TryParse(ReadOnlySpan<byte> utf8Text, NumberStyles style, IFormatProvider? provider, out Interval result) {
+            Span<char> text = utf8Text.Length <= 256 ? stackalloc char[utf8Text.Length] : new char[utf8Text.Length];
+            if (Utf8.ToUtf16(utf8Text, text, out _, out int written, replaceInvalidSequences: false) != OperationStatus.Done) {
+                result = Invalid;
+                return false;
+            }
+
+            return TryParse(text[..written], style, provider, out result);
+        }
 
         /// <summary>Parses [lower, upper], a double-double point value, or Invalid.</summary>
         public static bool TryParse(ReadOnlySpan<char> s, NumberStyles style, IFormatProvider? provider, out Interval result) {

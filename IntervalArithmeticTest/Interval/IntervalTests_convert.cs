@@ -11,7 +11,9 @@ namespace IntervalArithmeticTest {
             Assert.AreEqual((Interval)1.25d, CreateChecked<Interval, double>(1.25d));
             Assert.AreEqual((Interval)ddouble.Pi, CreateChecked<Interval, ddouble>(ddouble.Pi));
             AssertInvalid(CreateChecked<Interval, double>(double.NaN));
-            Assert.ThrowsExactly<OverflowException>(() => CreateChecked<Interval, double>(double.PositiveInfinity));
+            AssertInvalid(CreateChecked<Interval, double>(double.PositiveInfinity));
+            AssertInvalid(Interval.CreateChecked(ddouble.NegativeInfinity));
+            AssertInvalid(CreateChecked<Interval, Complex>(Complex.ImaginaryOne));
             Assert.AreSame(Interval.MaxValue, CreateSaturating<Interval, double>(double.PositiveInfinity));
             Assert.AreSame(Interval.MinValue, CreateTruncating<Interval, double>(double.NegativeInfinity));
         }

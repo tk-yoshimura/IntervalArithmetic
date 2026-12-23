@@ -1,5 +1,6 @@
 using DoubleDouble;
 using IntervalArithmetic;
+using System.Numerics;
 
 namespace IntervalArithmeticTest {
     public partial class IntervalTests {
@@ -38,7 +39,7 @@ namespace IntervalArithmeticTest {
             foreach (Interval input in new[] { period, unbounded, large_point }) {
                 AssertBounds(Interval.Sin(input), -1d, 1d);
                 AssertBounds(Interval.Cos(input), -1d, 1d);
-                AssertBounds(Interval.Tan(input), ddouble.NegativeInfinity, ddouble.PositiveInfinity);
+                AssertInvalid(Interval.Tan(input));
             }
 
             ddouble base_angle = ddouble.ScaleB(ddouble.Pi, 60);
@@ -68,14 +69,42 @@ namespace IntervalArithmeticTest {
         }
 
         [TestMethod]
-        public void TangentIsUnboundedAtInteriorAndEndpointPoles() {
+        public void TangentIsInvalidAtInteriorAndEndpointPoles() {
             ddouble half_pi = ddouble.ScaleB(ddouble.Pi, -1);
             double delta = double.ScaleB(1d, -45);
-            AssertBounds(Interval.Tan(Interval.FromBounds(half_pi - delta, half_pi + delta)),
-                         ddouble.NegativeInfinity, ddouble.PositiveInfinity);
-            AssertBounds(Interval.Tan(Interval.FromBounds(-half_pi, 0d)),
-                         ddouble.NegativeInfinity, ddouble.PositiveInfinity);
-            AssertBounds(Interval.Tan(Point(half_pi)), ddouble.NegativeInfinity, ddouble.PositiveInfinity);
+            AssertInvalid(Interval.Tan(Interval.FromBounds(half_pi - delta, half_pi + delta)));
+            AssertInvalid(Interval.Tan(Interval.FromBounds(-half_pi, 0d)));
+            AssertInvalid(Interval.Tan(Point(half_pi)));
+            AssertInvalid(TanPi(Interval.FromBounds(0d, 0.5d)));
+
+            static T TanPi<T>(T value) where T : ITrigonometricFunctions<T> => T.TanPi(value);
+        }
+
+        [TestMethod]
+        public void GenericTrigonometricPairsAndAngleConversionsUseTheirUnits() {
+            ddouble diagonal = ddouble.ScaleB(ddouble.Sqrt2, -1);
+            var radians = Pair(Point(ddouble.ScaleB(ddouble.Pi, -2)));
+            AssertEncloses(radians.Sin, diagonal, diagonal);
+            AssertEncloses(radians.Cos, diagonal, diagonal);
+
+            var phased = PairPi(Interval.FromBounds(0.25d, 0.75d));
+            AssertEncloses(phased.SinPi, diagonal, 1d);
+            AssertEncloses(phased.CosPi, -diagonal, diagonal);
+            var large_phase = PairPi(Point((ddouble)double.ScaleB(1d, 1023) + 0.5d));
+            AssertBounds(large_phase.SinPi, 1d, 1d);
+            AssertBounds(large_phase.CosPi, 0d, 0d);
+
+            var angles = ConvertAngles(Point(180d), Interval.Pi);
+            AssertEncloses(angles.Radians, ddouble.Pi, ddouble.Pi);
+            AssertEncloses(angles.Degrees, 180d, 180d);
+            AssertEncloses(Interval.TanPi(Interval.FromBounds(0d, 0.25d)), 0d, 1d);
+
+            static (T Sin, T Cos) Pair<T>(T value) where T : ITrigonometricFunctions<T> => T.SinCos(value);
+
+            static (T SinPi, T CosPi) PairPi<T>(T value) where T : ITrigonometricFunctions<T> => T.SinCosPi(value);
+
+            static (T Radians, T Degrees) ConvertAngles<T>(T degrees, T radians) where T : ITrigonometricFunctions<T> =>
+                (T.DegreesToRadians(degrees), T.RadiansToDegrees(radians));
         }
     }
 }

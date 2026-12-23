@@ -65,7 +65,7 @@ namespace IntervalArithmeticTest {
             AssertBounds(Interval.Sqrt(Interval.FromBounds(0d, ddouble.PositiveInfinity)), 0d, ddouble.PositiveInfinity);
             AssertBounds(Interval.Cbrt(Interval.FromBounds(ddouble.NegativeInfinity, ddouble.PositiveInfinity)),
                          ddouble.NegativeInfinity, ddouble.PositiveInfinity);
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.Sqrt(Interval.FromBounds(-1d, 1d)));
+            AssertInvalid(Interval.Sqrt(Interval.FromBounds(-1d, 1d)));
         }
 
         [TestMethod]
@@ -84,9 +84,9 @@ namespace IntervalArithmeticTest {
             Assert.IsGreaterThanOrEqualTo(-delta, near_one.Upper);
             Assert.IsLessThan(ddouble.Zero, near_one.Upper);
 
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.Log(Interval.FromBounds(0d, 1d)));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.Log2(Point(-1d)));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.Log10(Point(0d)));
+            AssertInvalid(Interval.Log(Interval.FromBounds(0d, 1d)));
+            AssertInvalid(Interval.Log2(Point(-1d)));
+            AssertInvalid(Interval.Log10(Point(0d)));
         }
     }
 }

@@ -52,11 +52,8 @@ namespace IntervalArithmetic {
             !a.IsValid ? (b.IsValid ? b : Invalid) : b.IsValid ? Max(a, b) : a;
 
         public static Interval Clamp(Interval value, Interval min, Interval max) {
-            if (!value.IsValid || !min.IsValid || !max.IsValid) {
+            if (!value.IsValid || !min.IsValid || !max.IsValid || min > max) {
                 return Invalid;
-            }
-            if (min > max) {
-                throw new ArgumentException("The minimum interval must precede or equal the maximum interval.", nameof(min));
             }
 
             return new(ddouble.Min(ddouble.Max(value.Lower, min.Lower), max.Lower),

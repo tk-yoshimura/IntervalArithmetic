@@ -11,12 +11,12 @@ namespace IntervalArithmeticTest {
             AssertBounds(Interval.FromCenterError(2d, 0d), 2d, 2d);
             AssertBounds(Interval.FromCenterError(0d, ddouble.PositiveInfinity), ddouble.NegativeInfinity, ddouble.PositiveInfinity);
 
-            Assert.ThrowsExactly<ArgumentException>(() => Interval.FromBounds(2d, 1d));
-            Assert.ThrowsExactly<ArgumentException>(() => Interval.FromBounds(ddouble.NaN, 1d));
-            Assert.ThrowsExactly<ArgumentException>(() => Interval.FromBounds(ddouble.PositiveInfinity, ddouble.PositiveInfinity));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromCenterError(1d, -1d));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromCenterError(1d, ddouble.NaN));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromCenterError(ddouble.PositiveInfinity, 1d));
+            AssertInvalid(Interval.FromBounds(2d, 1d));
+            AssertInvalid(Interval.FromBounds(ddouble.NaN, 1d));
+            AssertInvalid(Interval.FromBounds(ddouble.PositiveInfinity, ddouble.PositiveInfinity));
+            AssertInvalid(Interval.FromCenterError(1d, -1d));
+            AssertInvalid(Interval.FromCenterError(1d, ddouble.NaN));
+            AssertInvalid(Interval.FromCenterError(ddouble.PositiveInfinity, 1d));
 
             AssertBounds(new UncheckedInterval(2d, 1d), 2d, 1d);
         }
@@ -28,9 +28,9 @@ namespace IntervalArithmeticTest {
             AssertMidpointError(pi, ddouble.Pi, ddouble.Zero);
             AssertBounds(Interval.FromExact(double.Epsilon), double.Epsilon, double.Epsilon);
 
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.NaN));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.NegativeInfinity));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Interval.FromExact(ddouble.PositiveInfinity));
+            AssertInvalid(Interval.FromExact(ddouble.NaN));
+            AssertInvalid(Interval.FromExact(ddouble.NegativeInfinity));
+            AssertInvalid(Interval.FromExact(ddouble.PositiveInfinity));
         }
 
         [TestMethod]
@@ -81,8 +81,8 @@ namespace IntervalArithmeticTest {
 
             AssertBounds((Interval)value, value - ddoubleError, value + ddoubleError);
             AssertBounds((Interval)(-2d), value - doubleError, value + doubleError);
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => (Interval)ddouble.NaN);
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => (Interval)double.PositiveInfinity);
+            AssertInvalid((Interval)ddouble.NaN);
+            AssertInvalid((Interval)double.PositiveInfinity);
         }
 
         private sealed class UncheckedInterval(ddouble lower, ddouble upper) : Interval(lower, upper);

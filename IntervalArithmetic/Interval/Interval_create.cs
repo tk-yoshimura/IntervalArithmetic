@@ -13,30 +13,18 @@ namespace IntervalArithmetic {
         }
 
         /// <summary>Creates an interval from its exact lower and upper bounds.</summary>
-        public static Interval FromBounds(ddouble lower, ddouble upper) {
-            if (!AreValidBounds(lower, upper)) {
-                throw new ArgumentException("Bounds must define a nonempty real interval.");
-            }
-
-            return new(lower, upper);
-        }
+        /// <returns>Invalid if the bounds do not define a nonempty real interval.</returns>
+        public static Interval FromBounds(ddouble lower, ddouble upper) => AreValidBounds(lower, upper) ? new(lower, upper) : Invalid;
 
         /// <summary>Creates a zero-width interval at the supplied finite value.</summary>
-        public static Interval FromExact(ddouble value) {
-            if (!ddouble.IsFinite(value)) {
-                throw new ArgumentOutOfRangeException(nameof(value), "The value must be finite.");
-            }
-
-            return new(value, value);
-        }
+        /// <returns>Invalid if the value is not finite.</returns>
+        public static Interval FromExact(ddouble value) => ddouble.IsFinite(value) ? new(value, value) : Invalid;
 
         /// <summary>Encloses the center plus or minus the nonnegative absolute error.</summary>
+        /// <returns>Invalid if the center is not finite or the error is negative or NaN.</returns>
         public static Interval FromCenterError(ddouble center, ddouble error) {
-            if (!ddouble.IsFinite(center)) {
-                throw new ArgumentOutOfRangeException(nameof(center), "The center must be finite.");
-            }
-            if (!(error >= 0d)) {
-                throw new ArgumentOutOfRangeException(nameof(error), "The error must be nonnegative.");
+            if (!ddouble.IsFinite(center) || !(error >= 0d)) {
+                return Invalid;
             }
 
             (ddouble lower, ddouble upper) = EndpointRounding.EncloseCenterError(center, error);
@@ -45,7 +33,7 @@ namespace IntervalArithmetic {
 
         public static implicit operator Interval(ddouble value) {
             if (!ddouble.IsFinite(value)) {
-                throw new ArgumentOutOfRangeException(nameof(value), "The value must be finite.");
+                return Invalid;
             }
 
             ddouble error = ddouble.Max(minimum_error, ddouble.Abs(ddouble.ScaleB(value, -100)));
@@ -55,7 +43,7 @@ namespace IntervalArithmetic {
 
         public static implicit operator Interval(double value) {
             if (!double.IsFinite(value)) {
-                throw new ArgumentOutOfRangeException(nameof(value), "The value must be finite.");
+                return Invalid;
             }
 
             double error = double.Max(minimum_error, double.Abs(double.ScaleB(value, -50)));
