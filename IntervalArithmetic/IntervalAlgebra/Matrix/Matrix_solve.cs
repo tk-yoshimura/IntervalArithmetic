@@ -65,17 +65,17 @@ namespace IntervalArithmetic.Algebra {
             return true;
         }
 
-        private static bool Eliminate(Interval[,] left, Interval[,]? right, out int sign) {
+        private static bool Eliminate(Interval[,] left, Interval[,]? right, out int sign, int[]? permutation = null) {
             int size = left.GetLength(0), right_columns = right?.GetLength(1) ?? 0;
             sign = 1;
             for (int column = 0; column < size; column++) {
                 int pivot_row = -1;
                 ddouble best_magnitude = 0d;
-                bool zero_column = true;
+                bool zero_below = true;
                 for (int row = column; row < size; row++) {
                     Interval candidate = left[row, column];
-                    if (!Interval.IsZero(candidate)) {
-                        zero_column = false;
+                    if (row > column && !Interval.IsZero(candidate)) {
+                        zero_below = false;
                     }
 
                     // Select by the guaranteed distance from zero, rather than by the midpoint.
@@ -86,7 +86,11 @@ namespace IntervalArithmetic.Algebra {
                     }
                 }
                 if (pivot_row < 0) {
-                    if (zero_column) {
+                    if (permutation is not null && zero_below) {
+                        // LU does not divide by a pivot when the entries below it already vanish.
+                        continue;
+                    }
+                    if (zero_below && Interval.IsZero(left[column, column])) {
                         sign = 0;
                     }
                     return false;
@@ -96,6 +100,9 @@ namespace IntervalArithmetic.Algebra {
                     SwapRows(left, column, pivot_row, size);
                     if (right is not null) {
                         SwapRows(right, column, pivot_row, right_columns);
+                    }
+                    if (permutation is not null) {
+                        (permutation[column], permutation[pivot_row]) = (permutation[pivot_row], permutation[column]);
                     }
                     sign = -sign;
                 }
@@ -108,7 +115,7 @@ namespace IntervalArithmetic.Algebra {
                     }
 
                     Interval factor = DivideEntries(entry, pivot);
-                    left[row, column] = Interval.Zero;
+                    left[row, column] = permutation is null ? Interval.Zero : factor;
                     for (int j = column + 1; j < size; j++) {
                         left[row, j] = SubtractProduct(left[row, j], factor, left[column, j]);
                     }

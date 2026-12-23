@@ -64,5 +64,17 @@ namespace IntervalArithmetic.Algebra {
 
             return result;
         }
+
+        public static Matrix FromDiagonals(params Interval[] values) {
+            Matrix result = Zero(values.Length);
+            for (int i = 0; i < values.Length; i++) {
+                Interval value = values[i];
+                if (value is null || !value.IsValid) {
+                    return Invalid;
+                }
+                result.elements[i, i] = value;
+            }
+            return result;
+        }
     }
 }

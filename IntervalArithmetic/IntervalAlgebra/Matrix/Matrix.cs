@@ -1,9 +1,10 @@
+using System.Collections;
 using System.Diagnostics;
 
 namespace IntervalArithmetic.Algebra {
     /// <summary>A rectangular matrix with interval elements.</summary>
     [DebuggerDisplay("{ToString(),nq}")]
-    public sealed partial class Matrix : IEquatable<Matrix> {
+    public sealed partial class Matrix : IEquatable<Matrix>, IEnumerable<(int Row, int Column, Interval Value)> {
         [DebuggerBrowsable(DebuggerBrowsableState.Never)]
         private readonly Interval[,] elements;
 
@@ -65,6 +66,16 @@ namespace IntervalArithmetic.Algebra {
         public Interval[,] ToArray() => (Interval[,])elements.Clone();
 
         public Matrix Copy() => new(elements, copy: true);
+
+        public IEnumerator<(int Row, int Column, Interval Value)> GetEnumerator() {
+            for (int i = 0; i < Rows; i++) {
+                for (int j = 0; j < Columns; j++) {
+                    yield return (i, j, elements[i, j]);
+                }
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         public bool Equals(Matrix? other) {
             if (ReferenceEquals(this, other)) {

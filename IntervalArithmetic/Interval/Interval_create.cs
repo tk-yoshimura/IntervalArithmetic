@@ -16,6 +16,12 @@ namespace IntervalArithmetic {
         /// <returns>Invalid if the bounds do not define a nonempty real interval.</returns>
         public static Interval FromBounds(ddouble lower, ddouble upper) => AreValidBounds(lower, upper) ? new(lower, upper) : Invalid;
 
+        public static implicit operator Interval((ddouble lower, ddouble upper) x) => FromBounds(x.lower, x.upper);
+
+        public void Deconstruct(out ddouble lower, out ddouble upper) {
+            (lower, upper) = (Lower, Upper);
+        }
+
         /// <summary>Creates a zero-width interval at the supplied finite value.</summary>
         /// <returns>Invalid if the value is not finite.</returns>
         public static Interval FromExact(ddouble value) => ddouble.IsFinite(value) ? new(value, value) : Invalid;

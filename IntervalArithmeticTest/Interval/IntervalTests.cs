@@ -18,6 +18,15 @@ namespace IntervalArithmeticTest {
             AssertInvalid(Interval.FromCenterError(1d, ddouble.NaN));
             AssertInvalid(Interval.FromCenterError(ddouble.PositiveInfinity, 1d));
 
+            AssertBounds((Interval)(2d, 5d), 2d, 5d);
+
+            Interval x = (2d, 5d);
+
+            (ddouble lower, ddouble upper) = x;
+
+            Assert.AreEqual((ddouble)2d, lower);
+            Assert.AreEqual((ddouble)5d, upper);
+
             AssertBounds(new UncheckedInterval(2d, 1d), 2d, 1d);
         }
 
